@@ -332,3 +332,63 @@ body.is-electron .app {
     border: 0;
   }
 }
+
+/* Optional, one-shot bursts at genuine pops; never intercept drag gestures. */
+.pop-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.pop-particle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color);
+  box-shadow: 0 0 2px #fff;
+  animation: burst-away 350ms cubic-bezier(0.15, 0.7, 0.4, 1) both;
+}
+@keyframes burst-away {
+  from { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+  35% { opacity: 1; }
+  to { transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(0.35); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop-burst { display: none; }
+  .bubble.popped { animation: none; }
+}
+
+.stats, .journey-bar, .journey-hud { position: relative; z-index: 2; }
+.effect-settings { position: relative; flex: 0 0 auto; }
+.effect-settings summary {
+  list-style: none;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 7px 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.12rem;
+  cursor: pointer;
+}
+.effect-settings summary::-webkit-details-marker { display: none; }
+.effect-settings[open] summary { background: #ddd6fe; }
+.effect-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 152px;
+  border-radius: 14px;
+  border: 1px solid #e0e7ff;
+  background: #fff;
+  box-shadow: 0 14px 36px #312e8140;
+  padding: 10px;
+  display: grid;
+  gap: 7px;
+  z-index: 30;
+  color: #312e81;
+  font-size: .85rem;
+}
+.effect-options .button { width: 100%; white-space: nowrap; padding: 8px 10px; }

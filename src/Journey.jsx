@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import BubbleSheet from './BubbleSheet.jsx'
+import EffectSettings from './EffectSettings.jsx'
 import { popHaptic } from './haptics.js'
 import { COLS, INDEXES, ROWS } from './sheet.js'
 import {
@@ -21,7 +22,7 @@ const formatTime = (ms) => {
   return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, '0')}`
 }
 
-export default function Journey({ onClassic, muted, onToggleMute, playPop }) {
+export default function Journey({ onClassic, muted, particles, onToggleMute, onToggleParticles, playPop }) {
   const [state, setState] = useState(null)
   const stateRef = useRef(null)
   const [levelId, setLevelId] = useState(1)
@@ -297,17 +298,11 @@ export default function Journey({ onClassic, muted, onToggleMute, playPop }) {
           <span className="coin-pill">🪙 {state.coins}</span>
           <span className="star-pill">★ {totalStars}/{LEVELS.length * 3}</span>
           <div className="controls">
-            <button
-              type="button"
-              className="button ghost"
-              onClick={onToggleMute}
-              aria-pressed={muted}
-            >
-              {muted ? 'Sound off' : 'Sound on'}
-            </button>
             <button type="button" className="button ghost" onClick={onClassic}>
               Classic
             </button>
+            <EffectSettings muted={muted} particles={particles} onToggleMute={onToggleMute}
+              onToggleParticles={onToggleParticles} />
           </div>
         </section>
 
@@ -419,10 +414,12 @@ export default function Journey({ onClassic, muted, onToggleMute, playPop }) {
           <button type="button" className="button ghost" onClick={backToSelect}>
             Quit
           </button>
+          <EffectSettings muted={muted} particles={particles} onToggleMute={onToggleMute}
+            onToggleParticles={onToggleParticles} />
         </div>
       </section>
 
-      <BubbleSheet popped={popped} onPop={pop} locked={phase !== 'playing'} />
+      <BubbleSheet popped={popped} onPop={pop} locked={phase !== 'playing'} particles={particles} />
 
       <section className="power-bar" aria-label="Power-ups">
         {POWER_UPS.map((item) => {
