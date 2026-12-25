@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
 import BubbleSheet from './BubbleSheet.jsx'
+import EffectSettings, { loadEffectSettings, saveEffectSettings } from './EffectSettings.jsx'
 import { popHaptic } from './haptics.js'
 import { initAds, setAdSound } from './ads.js'
 import Journey from './Journey.jsx'
@@ -11,8 +12,13 @@ const IS_ELECTRON = navigator.userAgent.includes('Electron')
 
 export default function App() {
   const [mode, setMode] = useState('classic')
-  const [muted, setMuted] = useState(false)
+  const [effects, setEffects] = useState(loadEffectSettings)
+  const { muted, particles } = effects
   const playPop = usePopSound(muted)
+  const onToggleMute = () => setEffects((value) => ({ ...value, muted: !value.muted }))
+  const onToggleParticles = () => setEffects((value) => ({ ...value, particles: !value.particles }))
+
+  useEffect(() => saveEffectSettings(effects), [effects])
 
   useEffect(() => {
     initAds()
@@ -27,7 +33,9 @@ export default function App() {
       <Journey
         onClassic={() => setMode('classic')}
         muted={muted}
-        onToggleMute={() => setMuted((value) => !value)}
+        onToggleMute={onToggleMute}
+        particles={particles}
+        onToggleParticles={onToggleParticles}
         playPop={playPop}
       />
     )
@@ -37,13 +45,15 @@ export default function App() {
     <Classic
       muted={muted}
       onJourney={() => setMode('journey')}
-      onToggleMute={() => setMuted((value) => !value)}
+      onToggleMute={onToggleMute}
+      particles={particles}
+      onToggleParticles={onToggleParticles}
       playPop={playPop}
     />
   )
 }
 
-function Classic({ muted, onJourney, onToggleMute, playPop }) {
+function Classic({ muted, particles, onJourney, onToggleMute, onToggleParticles, playPop }) {
   const [popped, setPopped] = useState(() => new Set())
   const poppedRef = useRef(popped)
 
@@ -112,18 +122,12 @@ function Classic({ muted, onJourney, onToggleMute, playPop }) {
           <button type="button" className="button ghost" onClick={freshSheet}>
             Fresh sheet
           </button>
-          <button
-            type="button"
-            className="button ghost"
-            onClick={onToggleMute}
-            aria-pressed={muted}
-          >
-            {muted ? 'Sound off' : 'Sound on'}
-          </button>
+          <EffectSettings muted={muted} particles={particles} onToggleMute={onToggleMute}
+            onToggleParticles={onToggleParticles} />
         </div>
       </section>
 
-      <BubbleSheet popped={popped} onPop={pop} />
+      <BubbleSheet popped={popped} onPop={pop} particles={particles} />
 
       {complete && (
         <p className="complete" role="status">
